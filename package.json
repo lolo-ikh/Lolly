@@ -1,0 +1,25 @@
+{
+  "name": "lolly",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lolly - a local-first coding agent powered by Ollama",
+  "scripts": {
+    "start": "node src/index.ts",
+    "lolly": "node src/index.ts",
+    "web": "node src/web/server.ts",
+    "ui": "node src/web/server.ts",
+    "mock": "node test/mock-ollama.mjs",
+    "test": "node test/tools-smoke.ts"
+  },
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "keywords": [
+    "agent",
+    "ollama",
+    "local-llm",
+    "coding-agent",
+    "cli"
+  ]
+}

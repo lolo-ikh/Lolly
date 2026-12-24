@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lolly</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff6ec7'/%3E%3Cstop offset='.5' stop-color='%238b3fe0'/%3E%3Cstop offset='1' stop-color='%234f8fe0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3Ccircle cx='11.5' cy='10.5' r='3.5' fill='white' fill-opacity='.75'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="bubbles" aria-hidden="true"><i style="--x:41%;--s:37px;--t:30s;--d:-3s"></i><i style="--x:9%;--s:86px;--t:21s;--d:-23s"></i><i style="--x:74%;--s:25px;--t:34s;--d:-13s"></i><i style="--x:4%;--s:29px;--t:31s;--d:-26s"></i><i style="--x:8%;--s:48px;--t:20s;--d:-35s"></i><i style="--x:54%;--s:25px;--t:36s;--d:-7s"></i><i style="--x:28%;--s:98px;--t:38s;--d:-37s"></i><i style="--x:7%;--s:91px;--t:36s;--d:-25s"></i><i style="--x:6%;--s:46px;--t:19s;--d:-35s"></i><i style="--x:17%;--s:55px;--t:31s;--d:-9s"></i><i style="--x:69%;--s:33px;--t:36s;--d:-19s"></i><i style="--x:71%;--s:105px;--t:23s;--d:-6s"></i><i style="--x:74%;--s:91px;--t:38s;--d:-12s"></i><i style="--x:47%;--s:30px;--t:35s;--d:-4s"></i><i style="--x:72%;--s:25px;--t:37s;--d:-13s"></i><i style="--x:63%;--s:105px;--t:35s;--d:-27s"></i><i style="--x:40%;--s:77px;--t:36s;--d:-29s"></i><i style="--x:46%;--s:56px;--t:25s;--d:-11s"></i></div>
+
+  <div class="app" id="app">
+    <aside class="side">
+      <div class="brand"><span class="pop" aria-hidden="true"></span><strong>lolly</strong></div>
+      <button id="new-session" class="primary icon-btn">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        <span>New chat</span>
+      </button>
+
+      <h2>Chats</h2>
+      <nav id="sessions" class="sessions"></nav>
+
+      <div class="side-tabs" role="tablist">
+        <button class="side-tab active" data-tab="files" id="tab-files">
+          <svg class="ic-sm" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span>Files</span>
+        </button>
+        <button class="side-tab" data-tab="changes" id="tab-changes">
+          <svg class="ic-sm" viewBox="0 0 24 24"><path d="M12 3v12M7 8h10M7 18h10"/></svg>
+          <span>Changes</span>
+          <span id="changes-badge" class="count-pill" hidden>0</span>
+        </button>
+        <button id="tree-refresh" class="quiet icon-only" title="Refresh files and changes" aria-label="Refresh">
+          <svg class="ic-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+        </button>
+      </div>
+
+      <div id="tree" class="tree"></div>
+      <div id="changes-pane" class="changes-pane" hidden></div>
+    </aside>
+
+    <main class="main">
+      <header class="top">
+        <button id="menu" class="quiet icon-only" aria-label="Toggle sidebar">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button id="title-btn" class="title-btn" title="Click to rename this chat">
+          <span id="title" class="title">New chat</span>
+          <svg class="ic-xs" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </button>
+        <button id="terminals-btn" class="quiet icon-btn" title="View background terminals" hidden>
+          <svg class="ic-sm" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <span id="terminals-count">0</span>
+        </button>
+        <button id="folder" class="icon-btn" title="Choose the workspace folder for this chat">
+          <svg class="ic-sm" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span id="folder-name">folder</span>
+        </button>
+        <button id="theme" class="quiet icon-only" title="Switch light or dark theme" aria-label="Switch theme">
+          <svg class="ic-sm theme-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>
+          <svg class="ic-sm theme-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </header>
+
+      <div id="log" class="log" aria-live="polite"></div>
+
+      <div class="dock">
+        <div id="live-status" class="live-status" hidden>
+          <span class="pulse" aria-hidden="true"></span>
+          <span id="status-phase" class="phase-chip" hidden></span>
+          <span id="status-text" class="status-text">Working…</span>
+          <span id="status-step" class="status-meta"></span>
+          <span id="status-time" class="status-meta"></span>
+        </div>
+        <div id="commands" class="commands" hidden></div>
+        <div class="mode-row" role="tablist" aria-label="Mode">
+          <button class="mode-chip active" data-mode="chat" title="Normal agent chat with tools, thinking and auto-check">Chat</button>
+          <button class="mode-chip" data-mode="task" title="Plan a checklist first, build step by step, then verify with retries (/task)">Plan &amp; Build</button>
+          <button class="mode-chip" data-mode="along" title="Run primary and partner models side-by-side (/along)">Alongside</button>
+          <label class="show-think-toggle" title="Expand thinking blocks automatically"><input id="show-think" type="checkbox" checked /> show thinking</label>
+        </div>
+        <div class="prompt">
+          <span class="caret" aria-hidden="true">
+            <svg class="ic-sm" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8L4.3 10.7l5.8 1.9L12 18.4l1.9-5.8 5.8-1.9-5.8-1.9z"/></svg>
+          </span>
+          <textarea id="input" rows="1" aria-label="Message Lolly" placeholder="Ask Lolly, or type / for commands (/task, /along, /folder, /models)"></textarea>
+          <button id="stop" class="stop" hidden>Stop</button>
+          <button id="send" class="primary">Send</button>
+        </div>
+        <div class="statusline">
+          <span id="online" class="dot">connecting</span>
+          <label>model <select id="model"></select></label>
+          <label title="Optional second model for Plan &amp; Check phases and Alongside mode">alongside <select id="partner-model"></select></label>
+          <button id="models-btn" class="mini icon-btn" title="Pull models, refresh list, and tune context speed">
+            <svg class="ic-xs" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span>Models</span>
+          </button>
+          <label title="Run file changes and commands without asking (use only on a copy of your project)"><input id="auto" type="checkbox" /> auto-approve</label>
+          <span id="workspace" class="path"></span>
+        </div>
+      </div>
+    </main>
+
+    <section class="viewer" id="viewer" hidden>
+      <header class="top">
+        <span id="file-name" class="title"></span>
+        <span id="viewer-stats" class="diff-stats" hidden></span>
+        <button id="close-viewer" class="quiet icon-only" aria-label="Close viewer">
+          <svg class="ic-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div id="file-content" class="code"></div>
+    </section>
+  </div>
+
+  <!-- Workspace folder picker -->
+  <dialog id="picker">
+    <div class="dialog-head">
+      <h2>Choose a workspace folder</h2>
+      <button id="folder-cancel-x" class="quiet icon-only" aria-label="Close">
+        <svg class="ic-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="explorer-bar">
+      <button id="folder-native" class="primary icon-btn">
+        <svg class="ic-sm" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>Browse in File Explorer</span>
+      </button>
+      <button id="folder-mkdir" class="icon-btn">
+        <svg class="ic-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        <span>New folder</span>
+      </button>
+    </div>
+    <div class="path-row">
+      <input id="folder-path" aria-label="Folder path" placeholder="Paste a full folder path" spellcheck="false" />
+      <button id="folder-go">Open</button>
+    </div>
+    <div id="drives" class="shortcuts"></div>
+    <div id="shortcuts" class="shortcuts"></div>
+    <div id="folders" class="folders"></div>
+    <p id="folder-error" class="error" hidden></p>
+    <div class="picker-actions">
+      <button id="folder-own" class="quiet">Use the chat’s own folder</button>
+      <button id="folder-cancel">Cancel</button>
+      <button id="folder-use" class="primary">Work in this folder</button>
+    </div>
+  </dialog>
+
+  <!-- Models manager / speed tuner -->
+  <dialog id="models-dialog">
+    <div class="dialog-head">
+      <h2>Models &amp; Speed</h2>
+      <span id="ram-badge" class="note"></span>
+      <button id="models-refresh" class="quiet icon-only" title="Refresh installed models from Ollama" aria-label="Refresh">
+        <svg class="ic-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+      </button>
+      <button id="models-close" class="quiet icon-only" aria-label="Close">
+        <svg class="ic-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="speed-bar">
+      <label class="ctx-label">Context window
+        <select id="ctx-select">
+          <option value="2048">2048 (fastest)</option>
+          <option value="4096">4096 (balanced CPU)</option>
+          <option value="8192">8192 (more memory)</option>
+          <option value="16384">16384 (heavy on 16 GB)</option>
+          <option value="32768">32768 (high RAM)</option>
+        </select>
+      </label>
+      <span class="note">Lower context avoids RAM swap and speeds up the first token on CPU.</span>
+    </div>
+    <div class="tune-row">
+      <label>temperature <input id="opt-temp" type="number" min="0" max="2" step="0.05" title="Lower = more deterministic" /></label>
+      <label>top_p <input id="opt-top-p" type="number" min="0.1" max="1" step="0.05" title="Nucleus sampling" /></label>
+      <label>repeat_penalty <input id="opt-repeat" type="number" min="1" max="2" step="0.05" title="Penalizes repeated phrases" /></label>
+      <label>keep_alive <input id="opt-keep" type="text" placeholder="10m" title="How long Ollama keeps the model loaded" /></label>
+      <button id="opt-save" class="mini primary">Apply tuning</button>
+    </div>
+    <div class="path-row">
+      <input id="pull-name" placeholder="e.g. qwen2.5-coder:7b or qwen3:8b" spellcheck="false" />
+      <button id="pull-start" class="primary">Pull model</button>
+    </div>
+    <div id="pull-status" class="pull-box" hidden>
+      <div class="pull-row"><span id="pull-label">Starting…</span><span id="pull-pct"></span></div>
+      <div class="progress-track"><div id="pull-bar" class="progress-fill"></div></div>
+    </div>
+    <h3>Installed in Ollama</h3>
+    <div id="installed-models" class="model-list"></div>
+    <h3>Recommended</h3>
+    <div id="recommended-models" class="model-list"></div>
+    <h3 class="mcp-title">MCP tools <span id="mcp-count" class="note"></span>
+      <button id="mcp-restart" class="mini">Reload</button>
+    </h3>
+    <div id="mcp-status" class="model-list"></div>
+  </dialog>
+
+  <!-- Live background terminals -->
+  <dialog id="terminals-dialog">
+    <div class="dialog-head">
+      <h2>Background terminals</h2>
+      <button id="terminals-refresh" class="quiet icon-only" aria-label="Refresh">
+        <svg class="ic-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+      </button>
+      <button id="terminals-close" class="quiet icon-only" aria-label="Close">
+        <svg class="ic-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="terminals-list" class="model-list"></div>
+    <pre id="terminal-output" class="terminal-view" hidden></pre>
+  </dialog>
+</body>
+</html>
